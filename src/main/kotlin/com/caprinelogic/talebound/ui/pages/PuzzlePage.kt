@@ -26,7 +26,7 @@ internal data class Replay(
 internal class PuzzlePage(folder: TabFolder, name: String) {
     private val root = Composite(folder, SWT.NONE)
     internal val tools: Composite
-    private val board: BoardCanvas
+    internal val board: BoardCanvas
     private val status: Label
     private val solve: Button
     private val back: Button

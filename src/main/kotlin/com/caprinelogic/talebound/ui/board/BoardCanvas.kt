@@ -1,5 +1,6 @@
 package com.caprinelogic.talebound.ui.board
 
+import com.caprinelogic.talebound.ui.controls.setInputsEnabled
 import org.eclipse.swt.SWT
 import org.eclipse.swt.accessibility.AccessibleAdapter
 import org.eclipse.swt.accessibility.AccessibleEvent
@@ -11,7 +12,12 @@ import org.eclipse.swt.widgets.Composite
 internal class BoardCanvas(parent: Composite) {
     internal val control = Canvas(parent, SWT.DOUBLE_BUFFERED or SWT.BORDER)
     private val palette = Palette(control)
+    internal var moveButtons: BoardMoveButtons? = null
     internal var editable: Boolean = true
+        set(value) {
+            field = value
+            control.setInputsEnabled(value)
+        }
     internal var edit: (Int, Edit) -> Unit = { _, _ -> }
     internal var brushKey: (Int) -> Boolean = { false }
     internal var replayKey: (Int) -> Boolean = { false }
@@ -19,6 +25,7 @@ internal class BoardCanvas(parent: Composite) {
         set(value) {
             field = value
             selected = selected.coerceIn(0, (value?.grid?.size ?: 1) - 1)
+            layoutMoveButtons()
             control.redraw()
         }
 
@@ -27,13 +34,14 @@ internal class BoardCanvas(parent: Composite) {
     init {
         control.background = palette[PAPER]
         control.addPaintListener { paint(it.gc) }
+        control.addListener(SWT.Resize) { layoutMoveButtons() }
         control.addListener(SWT.FocusIn) { control.redraw() }
         control.addListener(SWT.FocusOut) { control.redraw() }
         control.addListener(SWT.MouseDown) { event ->
             val board = scene ?: return@addListener
             val bounds = geometry(board)
             if (bounds.contains(event.x, event.y)) {
-                control.setFocus()
+                control.forceFocus()
                 if (!editable) {
                     return@addListener
                 }
@@ -88,16 +96,27 @@ internal class BoardCanvas(parent: Composite) {
     private fun geometry(board: Scene): Rectangle {
         val area = control.clientArea
         val leftMargin = if (board.rows.isEmpty()) 40 else 68
+        val sideMargin = moveButtons?.sideMargin ?: 0
+        val bottomMargin = moveButtons?.bottomMargin ?: 0
         val vertical = if (board.ports) 90 else 50
         val side = minOf(
             78,
-            (area.width - leftMargin - 20) / board.grid.columns,
-            (area.height - vertical) / board.grid.rows
+            (area.width - leftMargin - 20 - 2 * sideMargin) / board.grid.columns,
+            (area.height - vertical - bottomMargin) / board.grid.rows
         ).coerceAtLeast(1)
         val width = side * board.grid.columns
         val height = side * board.grid.rows
+        val x = (area.width - width + leftMargin - 20) / 2
+        val y = (area.height - height - bottomMargin) / 2 + 6
 
-        return Rectangle((area.width - width + leftMargin - 20) / 2, (area.height - height) / 2 + 6, width, height)
+        return Rectangle(x, y, width, height)
+    }
+
+    private fun layoutMoveButtons() {
+        val buttons = moveButtons ?: return
+        val board = scene ?: return
+        val bounds = geometry(board)
+        buttons.layout(bounds, bounds.width / board.grid.columns)
     }
 
     private fun paint(gc: GC) {
@@ -121,7 +140,8 @@ internal class BoardCanvas(parent: Composite) {
             val text = board.rows.getOrNull(row) ?: (row + 1).toString()
             val extent = gc.textExtent(text)
             if (extent.y < side + 2) {
-                gc.drawText(text, bounds.x - extent.x - 9, bounds.y + row * side + (side - extent.y) / 2, true)
+                val x = bounds.x - (moveButtons?.sideMargin ?: 0) - extent.x - 9
+                gc.drawText(text, x, bounds.y + row * side + (side - extent.y) / 2, true)
             }
         }
 

@@ -4,10 +4,14 @@ import com.caprinelogic.talebound.model.GemMove
 import com.caprinelogic.talebound.model.Gems
 import com.caprinelogic.talebound.model.Grid
 import com.caprinelogic.talebound.ui.board.Artwork
+import com.caprinelogic.talebound.ui.board.BoardMoveButtons
 import com.caprinelogic.talebound.ui.board.Edit
 import com.caprinelogic.talebound.ui.board.Scene
 import com.caprinelogic.talebound.ui.board.WHITE
 import com.caprinelogic.talebound.ui.controls.*
+import org.eclipse.swt.accessibility.AccessibleAdapter
+import org.eclipse.swt.accessibility.AccessibleEvent
+import org.eclipse.swt.widgets.Button
 import org.eclipse.swt.widgets.TabFolder
 
 private fun gems(layout: Int, target: Int): Scene = Scene(Grid(3, 4), rows = listOf("Top", "Lower", "Target")) { cell ->
@@ -37,26 +41,30 @@ internal fun gemPage(folder: TabFolder) {
 
     page.onBrushKey = picker::shortcut
 
-    tools.label("Try a move")
-
-    fun move(move: GemMove) {
-        layout = move.apply(layout)
-        page.reset(move.title + ".")
+    fun moveButton(caption: String, move: GemMove): Button {
+        return page.board.control.button(caption) {
+            layout = move.apply(layout)
+            page.reset(move.title + ".")
+        }.apply {
+            toolTipText = move.title
+            accessible.addAccessibleListener(object : AccessibleAdapter() {
+                override fun getName(event: AccessibleEvent) {
+                    event.result = move.title
+                }
+            })
+        }
     }
 
-    val rows = tools.line(3)
-    rows.label("Top row").layoutData = fill()
-    rows.button("◀") { move(GemMove.TOP_LEFT) }.toolTipText = "Shift top row left"
-    rows.button("▶") { move(GemMove.TOP_RIGHT) }.toolTipText = "Shift top row right"
-    rows.label("Lower row").layoutData = fill()
-    rows.button("◀") { move(GemMove.LOWER_LEFT) }.toolTipText = "Shift lower row left"
-    rows.button("▶") { move(GemMove.LOWER_RIGHT) }.toolTipText = "Shift lower row right"
+    page.board.moveButtons = BoardMoveButtons(
+        rowShifts = listOf(
+            moveButton("▶", GemMove.TOP_RIGHT) to moveButton("◀", GemMove.TOP_LEFT),
+            moveButton("▶", GemMove.LOWER_RIGHT) to moveButton("◀", GemMove.LOWER_LEFT),
+        ),
+        columnSwaps = listOf(GemMove.SWAP_1, GemMove.SWAP_2, GemMove.SWAP_3, GemMove.SWAP_4).map { move ->
+            moveButton("Swap", move)
+        },
+    )
 
-    tools.label("Swap column")
-    val swaps = tools.line(4)
-    for (column in 0..3) {
-        swaps.button((column + 1).toString()) { move(GemMove.entries[4 + column]) }.layoutData = fill()
-    }
     tools.button("Restore starting gems") {
         layout = startingGems
         page.reset()
