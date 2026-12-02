@@ -62,12 +62,8 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
 
         board = BoardCanvas(root)
         board.control.layoutData = fill(vertical = true)
-        board.edit = { cell, action ->
-            if (worker == null && replay == null) {
-                onEdit(cell, action)
-            }
-        }
-        board.brushKey = { key -> worker == null && replay == null && onBrushKey(key) }
+        board.edit = { cell, action -> onEdit(cell, action) }
+        board.brushKey = { key -> onBrushKey(key) }
         board.replayKey = ::handleReplayKey
 
         val commands = root.line(2)
@@ -163,7 +159,8 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
         worker = null
         replay = null
 
-        tools.isEnabled = true
+        tools.setInputsEnabled(true)
+        board.editable = true
         board.scene = startingScene()
 
         solve.text = "Solve"
@@ -202,7 +199,8 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
         val display = root.display
         val timeLimit = seconds
         solve.text = "Cancel"
-        tools.isEnabled = false
+        tools.setInputsEnabled(false)
+        board.editable = false
 
         worker = thread(start = false, isDaemon = true, name = "Talebound solver") {
             var error = noSolution

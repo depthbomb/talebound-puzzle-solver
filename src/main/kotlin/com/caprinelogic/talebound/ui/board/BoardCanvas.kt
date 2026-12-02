@@ -11,6 +11,7 @@ import org.eclipse.swt.widgets.Composite
 internal class BoardCanvas(parent: Composite) {
     internal val control = Canvas(parent, SWT.DOUBLE_BUFFERED or SWT.BORDER)
     private val palette = Palette(control)
+    internal var editable: Boolean = true
     internal var edit: (Int, Edit) -> Unit = { _, _ -> }
     internal var brushKey: (Int) -> Boolean = { false }
     internal var replayKey: (Int) -> Boolean = { false }
@@ -32,9 +33,13 @@ internal class BoardCanvas(parent: Composite) {
             val board = scene ?: return@addListener
             val bounds = geometry(board)
             if (bounds.contains(event.x, event.y)) {
+                control.setFocus()
+                if (!editable) {
+                    return@addListener
+                }
+
                 val side = bounds.width / board.grid.columns
                 selected = (event.y - bounds.y) / side * board.grid.columns + (event.x - bounds.x) / side
-                control.setFocus()
                 when (event.button) {
                     1 -> edit(selected, Edit.PLACE)
                     3 -> edit(selected, Edit.RIGHT_CLICK)
@@ -44,11 +49,21 @@ internal class BoardCanvas(parent: Composite) {
         }
         control.addListener(SWT.KeyDown) { event ->
             val grid = scene?.grid ?: return@addListener
-            val digit = event.character.digitToIntOrNull()
-            if (replayKey(event.keyCode) || (digit != null && brushKey(digit))) {
+            if (replayKey(event.keyCode)) {
                 event.doit = false
                 return@addListener
             }
+
+            if (!editable) {
+                return@addListener
+            }
+
+            val digit = event.character.digitToIntOrNull()
+            if (digit != null && brushKey(digit)) {
+                event.doit = false
+                return@addListener
+            }
+
             val col = selected % grid.columns
             when (event.keyCode) {
                 SWT.ARROW_UP -> selected = (selected - grid.columns).takeIf { it >= 0 } ?: selected
@@ -128,12 +143,16 @@ internal class BoardCanvas(parent: Composite) {
 
         if (control.isFocusControl && side > 3) {
             gc.foreground = palette[INK]
-            gc.drawFocus(
-                bounds.x + selected % grid.columns * side + 2,
-                bounds.y + selected / grid.columns * side + 2,
-                side - 3,
-                side - 3
-            )
+            if (editable) {
+                gc.drawFocus(
+                    bounds.x + selected % grid.columns * side + 2,
+                    bounds.y + selected / grid.columns * side + 2,
+                    side - 3,
+                    side - 3
+                )
+            } else {
+                gc.drawFocus(bounds.x, bounds.y, bounds.width, bounds.height)
+            }
         }
     }
 }

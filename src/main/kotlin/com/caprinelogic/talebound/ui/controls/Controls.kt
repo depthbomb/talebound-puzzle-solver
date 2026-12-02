@@ -19,6 +19,15 @@ internal fun Composite.line(columns: Int): Composite = Composite(this, SWT.NONE)
 
 internal fun Composite.label(caption: String): Label = Label(this, SWT.NONE).apply { text = caption }
 
+internal fun Composite.setInputsEnabled(enabled: Boolean) {
+    for (child in children) {
+        when (child) {
+            is Button, is Combo, is Spinner -> child.isEnabled = enabled
+            is Composite -> child.setInputsEnabled(enabled)
+        }
+    }
+}
+
 internal fun Composite.showOptions(show: Boolean) {
     (layoutData as GridData).exclude = !show
     isVisible = show
