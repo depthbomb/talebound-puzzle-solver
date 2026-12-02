@@ -16,7 +16,7 @@ int main(int argc, char** argv)
 {
     if (argc != 2)
     {
-        std::cerr << "Expected a workflow: mushroom, flower, or tetris.\n";
+        std::cerr << "Expected a workflow: mushroom, flower, tetris, or pipe.\n";
         return 1;
     }
 
@@ -40,6 +40,10 @@ int main(int argc, char** argv)
         else if (workflow == "tetris")
         {
             testTetrisUi();
+        }
+        else if (workflow == "pipe")
+        {
+            testPipeUi();
         }
         else
         {

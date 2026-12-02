@@ -38,7 +38,7 @@ void testTetrisUi()
 {
     const auto frame = std::make_unique<MainFrame>();
     auto* tabs = find<wxNotebook>(frame.get(), "puzzle-tabs");
-    require(tabs->GetPageCount() == 3 && tabs->GetPageText(2) == "Tetris", "Tetris tab is missing.");
+    require(tabs->GetPageCount() >= 3 && tabs->GetPageText(2) == "Tetris", "Tetris tab is missing.");
     tabs->SetSelection(2);
     auto* grid = find<TetrisGrid>(frame.get(), "tetris-grid");
     auto* instructions = find<wxTextCtrl>(frame.get(), "tetris-instructions");

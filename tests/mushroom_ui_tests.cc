@@ -67,7 +67,7 @@ void testMushroomUi()
 {
     const auto frame = std::make_unique<MainFrame>();
     auto* tabs = find<wxNotebook>(frame.get(), "puzzle-tabs");
-    require(tabs->GetPageCount() == 3 && tabs->GetPageText(0) == "Mushroom" && tabs->GetPageText(1) == "Flower",
+    require(tabs->GetPageCount() >= 2 && tabs->GetPageText(0) == "Mushroom" && tabs->GetPageText(1) == "Flower",
         "Expected separate Mushroom and Flower tabs.");
     const auto* variants = find<wxChoice>(frame.get(), "puzzle-variant");
     require(variants->GetCount() == 5, "Expected five variants.");

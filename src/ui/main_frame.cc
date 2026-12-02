@@ -3,6 +3,7 @@
 #include "metadata.h"
 #include "puzzles/flower/flower_panel.h"
 #include "puzzles/mushroom/mushroom_panel.h"
+#include "puzzles/pipe/pipe_panel.h"
 #include "puzzles/tetris/tetris_panel.h"
 
 #include <wx/hyperlink.h>
@@ -18,6 +19,7 @@ MainFrame::MainFrame() : wxFrame(nullptr, wxID_ANY, AppName)
     tabs->AddPage(new MushroomPanel(tabs), "Mushroom", true);
     tabs->AddPage(new FlowerPanel(tabs), "Flower");
     tabs->AddPage(new TetrisPanel(tabs), "Tetris");
+    tabs->AddPage(new PipePanel(tabs), "Pipe");
 
     auto* source = new wxHyperlinkCtrl(content, wxID_ANY, "Source", AppSourceUrl);
     source->SetName("source-link");

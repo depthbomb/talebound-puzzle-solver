@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.4)
 
 include(cmake/Dependencies.cmake)
-project(TaleboundPuzzleSolver VERSION 0.2.3 LANGUAGES CXX RC)
+project(TaleboundPuzzleSolver VERSION 0.3.0 LANGUAGES CXX RC)
 
 if(NOT WIN32 OR NOT MSVC)
     message(FATAL_ERROR "Talebound Puzzle Solver requires Windows and MSVC.")
@@ -38,6 +38,9 @@ target_link_libraries(flower PUBLIC project_options)
 add_library(tetris STATIC src/puzzles/tetris/board.cc src/puzzles/tetris/pieces.cc src/puzzles/tetris/solver.cc)
 target_link_libraries(tetris PUBLIC project_options)
 
+add_library(pipe STATIC src/puzzles/pipe/solver.cc)
+target_link_libraries(pipe PUBLIC project_options)
+
 add_library(puzzle_ui STATIC
     src/ui/main_frame.cc
     src/puzzles/mushroom/mushroom_panel.cc
@@ -45,8 +48,10 @@ add_library(puzzle_ui STATIC
     src/puzzles/flower/flower_panel.cc
     src/puzzles/tetris/tetris_grid.cc
     src/puzzles/tetris/tetris_panel.cc
+    src/puzzles/pipe/pipe_panel.cc
+    src/puzzles/pipe/pipe_grid.cc
 )
-target_link_libraries(puzzle_ui PUBLIC mushroom flower tetris wx::core wx::base)
+target_link_libraries(puzzle_ui PUBLIC mushroom flower tetris pipe wx::core wx::base)
 target_precompile_headers(puzzle_ui PRIVATE <wx/wxprec.h>)
 
 add_executable(talebound-puzzle-solver WIN32
@@ -58,7 +63,7 @@ target_link_libraries(talebound-puzzle-solver PRIVATE puzzle_ui)
 
 include(CTest)
 if(BUILD_TESTING)
-    foreach(puzzle IN ITEMS mushroom flower tetris)
+    foreach(puzzle IN ITEMS mushroom flower tetris pipe)
         add_executable(${puzzle}_tests tests/${puzzle}_tests.cc)
         target_link_libraries(${puzzle}_tests PRIVATE ${puzzle})
         add_test(NAME ${puzzle}_solver COMMAND ${puzzle}_tests)
@@ -77,13 +82,15 @@ if(BUILD_TESTING)
         tests/mushroom_ui_tests.cc
         tests/flower_ui_tests.cc
         tests/tetris_ui_tests.cc
+        tests/pipe_ui_tests.cc
         src/resources/app.manifest
     )
     target_link_libraries(puzzle_ui_tests PRIVATE puzzle_ui)
     add_test(NAME mushroom_ui_workflow COMMAND puzzle_ui_tests mushroom)
     add_test(NAME flower_ui_workflow COMMAND puzzle_ui_tests flower)
     add_test(NAME tetris_ui_workflow COMMAND puzzle_ui_tests tetris)
-    set_tests_properties(mushroom_ui_workflow flower_ui_workflow tetris_ui_workflow PROPERTIES TIMEOUT 30)
+    add_test(NAME pipe_ui_workflow COMMAND puzzle_ui_tests pipe)
+    set_tests_properties(mushroom_ui_workflow flower_ui_workflow tetris_ui_workflow pipe_ui_workflow PROPERTIES TIMEOUT 30)
 endif()
 
 install(TARGETS talebound-puzzle-solver RUNTIME DESTINATION .)

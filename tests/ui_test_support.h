@@ -38,3 +38,4 @@ inline void waitForSearch(wxWindow* editingControl)
 void testMushroomUi();
 void testFlowerUi();
 void testTetrisUi();
+void testPipeUi();

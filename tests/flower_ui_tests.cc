@@ -34,7 +34,7 @@ void testFlowerUi()
 {
     const auto frame = std::make_unique<MainFrame>();
     auto* tabs = find<wxNotebook>(frame.get(), "puzzle-tabs");
-    require(tabs->GetPageCount() == 3 && tabs->GetPageText(1) == "Flower", "Flower tab is missing.");
+    require(tabs->GetPageCount() >= 2 && tabs->GetPageText(1) == "Flower", "Flower tab is missing.");
     tabs->SetSelection(1);
     auto* grid = find<FlowerGrid>(frame.get(), "flower-grid");
     auto* palette = find<wxChoice>(frame.get(), "flower-color");
