@@ -1,5 +1,6 @@
 package com.caprinelogic.talebound.ui
 
+import com.caprinelogic.talebound.ui.controls.label
 import com.caprinelogic.talebound.ui.controls.line
 import org.eclipse.swt.SWT
 import org.eclipse.swt.graphics.Font
@@ -9,7 +10,9 @@ import org.eclipse.swt.widgets.*
 import java.io.InputStream
 import java.util.*
 
-private const val SOURCE_URL = "https://github.com/depthbomb/talebound-puzzle-solver"
+private const val DEVELOPER = "depthbomb"
+private const val PROFILE_URL = "https://github.com/$DEVELOPER"
+private const val SOURCE_URL = "$PROFILE_URL/talebound-puzzle-solver"
 
 private object BuildInfo {
     private val properties = Properties().apply {
@@ -20,20 +23,33 @@ private object BuildInfo {
     val commit: String? = properties.getProperty("commit")?.takeIf { it.isNotBlank() }
 }
 
-private fun Composite.addBuildDetails(appName: String, openUrl: (String) -> Boolean) {
-    val details = line(1)
-    Label(details, SWT.NONE).apply {
-        text = appName
-
+private fun Composite.heading(caption: String, scale: Float = 1f) {
+    Label(this, SWT.NONE).apply {
+        text = caption
         val headingFont = Font(display, font.fontData.onEach {
-            it.height = it.height * 3 / 2
+            it.height *= scale
             it.style = it.style or SWT.BOLD
         })
         font = headingFont
 
         addDisposeListener { headingFont.dispose() }
     }
+}
 
+private fun Link.openLinksWith(openUrl: (String) -> Boolean) {
+    addListener(SWT.Selection) { event ->
+        if (!openUrl(event.text)) {
+            MessageBox(shell, SWT.OK or SWT.ICON_INFORMATION).apply {
+                text = "Open link"
+                message = "Open this address in a browser:\n${event.text}"
+            }.open()
+        }
+    }
+}
+
+private fun Composite.addBuildDetails(appName: String, openUrl: (String) -> Boolean) {
+    val details = line(1)
+    details.heading(appName, scale = 1.5f)
     Link(details, SWT.NONE).apply {
         text = buildString {
             append(BuildInfo.version?.let { "Version $it" } ?: "Development build")
@@ -44,14 +60,24 @@ private fun Composite.addBuildDetails(appName: String, openUrl: (String) -> Bool
             append("  •  <a href=\"$SOURCE_URL\">Source</a>")
         }
 
-        addListener(SWT.Selection) { event ->
-            if (!openUrl(event.text)) {
-                MessageBox(shell, SWT.OK or SWT.ICON_INFORMATION).apply {
-                    text = "Open link"
-                    message = "Open this address in a browser:\n${event.text}"
-                }.open()
-            }
-        }
+        openLinksWith(openUrl)
+    }
+}
+
+private fun Composite.addDeveloperCredit(openUrl: (String) -> Boolean, avatarSource: () -> InputStream) {
+    val avatar = Label(this, SWT.NONE).apply {
+        layoutData = GridData(SWT.CENTER, SWT.CENTER, false, false)
+    }
+
+    DeveloperAvatar.loadInto(avatar, avatarSource)
+
+    val details = line(1)
+    (details.layout as GridLayout).verticalSpacing = 2
+    details.heading(DEVELOPER)
+    details.label("Developer")
+    Link(details, SWT.NONE).apply {
+        text = "<a href=\"$PROFILE_URL\">GitHub profile</a>"
+        openLinksWith(openUrl)
     }
 }
 
@@ -83,12 +109,7 @@ internal fun openAbout(
         layoutData = GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1)
     }
 
-    DeveloperAvatar.loadInto(Label(dialog, SWT.NONE), avatarSource)
-
-    Label(dialog, SWT.NONE).apply {
-        text = "By depthbomb"
-        layoutData = GridData(SWT.FILL, SWT.CENTER, true, false)
-    }
+    dialog.addDeveloperCredit(openUrl, avatarSource)
 
     val preferred = dialog.computeSize(SWT.DEFAULT, SWT.DEFAULT)
 

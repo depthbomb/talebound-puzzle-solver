@@ -116,7 +116,7 @@ internal class BoardCanvas(parent: Composite) {
         val buttons = moveButtons ?: return
         val board = scene ?: return
         val bounds = geometry(board)
-        buttons.layout(bounds, bounds.width / board.grid.columns)
+        buttons.layout(bounds, board.grid.columns)
     }
 
     private fun paint(gc: GC) {

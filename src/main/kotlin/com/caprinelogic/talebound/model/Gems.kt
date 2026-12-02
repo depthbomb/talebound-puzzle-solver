@@ -1,58 +1,66 @@
 package com.caprinelogic.talebound.model
 
-internal enum class GemMove(internal val title: String) {
-    TOP_RIGHT("Shift top row right"),
-    TOP_LEFT("Shift top row left"),
-    LOWER_RIGHT("Shift lower row right"),
-    LOWER_LEFT("Shift lower row left"),
-    SWAP_1("Swap column 1"),
-    SWAP_2("Swap column 2"),
-    SWAP_3("Swap column 3"),
-    SWAP_4("Swap column 4");
+internal sealed class GemMove(internal val title: String) {
+    internal class RowShift(internal val row: Int, internal val right: Boolean, name: String) :
+        GemMove("Shift ${name.lowercase()} row ${if (right) "right" else "left"}")
 
-    internal val inverse: GemMove
-        get() = when (this) {
-            TOP_RIGHT -> TOP_LEFT
-            TOP_LEFT -> TOP_RIGHT
-            LOWER_RIGHT -> LOWER_LEFT
-            LOWER_LEFT -> LOWER_RIGHT
-            else -> this
-        }
+    internal class ColumnShift(internal val column: Int, rows: Int) :
+        GemMove(if (rows == 2) "Swap column ${column + 1}" else "Shift column ${column + 1} up")
+}
 
-    internal fun apply(state: Int): Int = when (this) {
-        TOP_RIGHT -> rotateRow(state, 0, 2)
-        TOP_LEFT -> rotateRow(state, 0, 6)
-        LOWER_RIGHT -> rotateRow(state, 8, 2)
-        LOWER_LEFT -> rotateRow(state, 8, 6)
-        else -> {
-            val shift = 2 * (ordinal - SWAP_1.ordinal)
-            val difference = ((state xor (state ushr 8)) ushr shift) and 3
-            state xor (difference shl shift) xor (difference shl (shift + 8))
+internal enum class GemBoard(
+    rows: Int,
+    internal val columns: Int,
+    internal val example: Int,
+    internal val targets: Int
+) {
+    STANDARD(2, 4, pack(0, 1, 1, 3, 0, 3, 2, 2), pack(3, 2, 0, 1)),
+    COMPACT(3, 3, pack(2, 2, 0, 1, 0, 1, 1, 2, 0), pack(0, 1, 2));
+
+    internal val grid = Grid(rows, columns)
+    internal val gridWithTargets = Grid(grid.rows + 1, columns)
+    internal val stateCount = 1 shl (2 * grid.size)
+    internal val rowNames = if (rows == 2) listOf("Top", "Lower") else listOf("Top", "Middle", "Bottom")
+    internal val rowShifts = rowNames.mapIndexed { row, name ->
+        GemMove.RowShift(row, true, name) to GemMove.RowShift(row, false, name)
+    }
+    internal val columnShifts = List(columns) { GemMove.ColumnShift(it, rows) }
+    internal val moves = buildList<GemMove> {
+        for ((right, left) in rowShifts) {
+            add(right)
+            add(left)
         }
+        addAll(columnShifts)
+    }
+    private val rowBits = 2 * columns
+    private val rowMask = (1 shl rowBits) - 1
+
+    internal fun apply(state: Int, move: GemMove, reverse: Boolean = false): Int = when (move) {
+        is GemMove.RowShift -> rotateRow(state, move.row * rowBits, if (move.right != reverse) 2 else rowBits - 2)
+        is GemMove.ColumnShift -> rotateColumn(state, move.column, reverse)
     }
 
     private fun rotateRow(state: Int, shift: Int, distance: Int): Int {
-        val row = (state ushr shift) and 0xff
-        val rotated = ((row shl distance) or (row ushr (8 - distance))) and 0xff
-        return (state and (0xff shl shift).inv()) or (rotated shl shift)
+        val row = (state ushr shift) and rowMask
+        val rotated = ((row shl distance) or (row ushr (rowBits - distance))) and rowMask
+        return (state and (rowMask shl shift).inv()) or (rotated shl shift)
     }
-}
 
-internal object Gems {
-    internal val names = listOf("Red diamond", "Blue heart", "White rectangle", "Green circle")
-    internal val example = pack(0, 1, 1, 3, 0, 3, 2, 2)
-    internal val targets = pack(3, 2, 0, 1)
+    private fun rotateColumn(state: Int, column: Int, reverse: Boolean): Int {
+        var next = state
+        val offset = if (reverse) grid.rows - 1 else 1
+        for (row in 0 until grid.rows) {
+            val sourceRow = (row + offset) % grid.rows
+            next = set(next, row * columns + column, gem(state, sourceRow * columns + column))
+        }
 
-    internal fun pack(vararg cells: Int): Int = cells.foldIndexed(0) { index, state, gem -> state or (gem shl (2 * index)) }
-
-    internal fun gem(state: Int, cell: Int): Int = state ushr (2 * cell) and 3
-
-    internal fun set(state: Int, cell: Int, gem: Int): Int = (state and (3 shl (2 * cell)).inv()) or (gem shl (2 * cell))
+        return next
+    }
 
     private fun counts(state: Int): Int {
-        // Each color has at most eight gems, so its count fits in four bits.
+        // Each color has at most nine gems, so its count fits in four bits.
         var counts = 0
-        for (cell in 0 until 8) {
+        for (cell in grid.cells) {
             counts += 1 shl (4 * gem(state, cell))
         }
 
@@ -60,10 +68,11 @@ internal object Gems {
     }
 
     internal fun solve(start: Int, targets: Int, search: Search): List<GemMove>? {
-        require(start in 0..0xffff && targets in 0..0xff)
+        require(start in 0 until stateCount && targets in 0..rowMask)
         search.check()
 
-        val goal = targets or (targets shl 8)
+        var goal = 0
+        repeat(grid.rows) { goal = (goal shl rowBits) or targets }
         if (start == goal) {
             return emptyList()
         }
@@ -72,8 +81,8 @@ internal object Gems {
             return null
         }
 
-        val forward = GemFrontier(start)
-        val backward = GemFrontier(goal)
+        val forward = GemFrontier(this, start, backward = false)
+        val backward = GemFrontier(this, goal, backward = true)
         while (forward.size > 0 && backward.size > 0) {
             search.check()
             val meeting = if (forward.size <= backward.size) {
@@ -83,32 +92,42 @@ internal object Gems {
             }
 
             if (meeting != null) {
-                val prefix = forward.movesToRoot(meeting).asReversed().map { it.inverse }
+                val prefix = forward.movesToRoot(meeting).asReversed()
                 return prefix + backward.movesToRoot(meeting)
             }
         }
 
         return null
     }
+
+    internal companion object {
+        internal val names = listOf("Red diamond", "Blue heart", "White rectangle", "Green circle")
+
+        internal fun gem(state: Int, cell: Int): Int = state ushr (2 * cell) and 3
+
+        internal fun set(state: Int, cell: Int, gem: Int): Int =
+            (state and (3 shl (2 * cell)).inv()) or (gem shl (2 * cell))
+    }
 }
 
 // Each expansion visits a whole BFS layer. The first intersection joins the two paths at minimum total distance.
-private class GemFrontier(private val root: Int) {
+private class GemFrontier(private val board: GemBoard, private val root: Int, private val backward: Boolean) {
     private val queue = ArrayDeque<Int>().apply { add(root) }
-    private val parentMove = ByteArray(1 shl 16).apply { this[root] = -1 }
+    private val parentMove = ByteArray(board.stateCount).apply { this[root] = -1 }
 
     val size: Int get() = queue.size
 
     fun expandToward(other: GemFrontier): Int? {
         repeat(queue.size) {
             val state = queue.removeFirst()
-            for (move in GemMove.entries) {
-                val next = move.apply(state)
+            for ((index, move) in board.moves.withIndex()) {
+                val next = board.apply(state, move, reverse = backward)
                 if (parentMove[next] != 0.toByte()) {
                     continue
                 }
 
-                parentMove[next] = (move.inverse.ordinal + 1).toByte()
+                // Store the playable move even when searching backward from the goal.
+                parentMove[next] = (index + 1).toByte()
                 if (other.parentMove[next] != 0.toByte()) {
                     return next
                 }
@@ -123,9 +142,11 @@ private class GemFrontier(private val root: Int) {
     fun movesToRoot(start: Int): List<GemMove> = buildList {
         var state = start
         while (state != root) {
-            val move = GemMove.entries[parentMove[state] - 1]
+            val move = board.moves[parentMove[state] - 1]
             add(move)
-            state = move.apply(state)
+            state = board.apply(state, move, reverse = !backward)
         }
     }
 }
+
+private fun pack(vararg cells: Int): Int = cells.foldIndexed(0) { index, state, gem -> state or (gem shl (2 * index)) }
