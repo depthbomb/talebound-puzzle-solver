@@ -20,38 +20,22 @@ private fun gems(layout: Int, target: Int): Scene = Scene(Grid(3, 4), rows = lis
 internal fun gemPage(folder: TabFolder) {
     val page = PuzzlePage(folder, "Gems")
     val tools = page.tools
-    var custom = false
-    var customStart = Gems.example
-    var customTarget = Gems.targets
-    var layout = Gems.example
+    var startingGems = Gems.example
+    var layout = startingGems
+    var target = Gems.targets
     var brush = 0
 
-    fun target(): Int = if (custom) customTarget else Gems.targets
+    page.startingScene = { gems(layout, target) }
 
-    page.startingScene = { gems(layout, target()) }
-
-    tools.label("Layout")
-
-    val editor = tools.line(1)
-
-    val active = editor.label("Gem   ·   ${Gems.names[brush]}").apply { layoutData = fill() }
+    val active = tools.label("Gem   ·   ${Gems.names[brush]}").apply { layoutData = fill() }
 
     val brushes = Gems.names.mapIndexed { index, name -> Brush(name, index, index + 1) }
-    val picker = BrushPicker(editor, Artwork.GEM, brushes, 4, 0) {
+    val picker = BrushPicker(tools, Artwork.GEM, brushes, 4, 0) {
         brush = it
         active.text = "Gem   ·   ${Gems.names[it]}"
     }
 
-    page.onBrushKey = { key -> custom && picker.shortcut(key) }
-    editor.showOptions(false)
-    val selector = tools.choice(listOf("1 · Floating gems", "Custom")) {
-        custom = it == 1
-        editor.showOptions(custom)
-        layout = if (custom) customStart else Gems.example
-        page.reset()
-    }
-
-    selector.moveAbove(editor)
+    page.onBrushKey = picker::shortcut
 
     tools.label("Try a move")
 
@@ -74,18 +58,18 @@ internal fun gemPage(folder: TabFolder) {
         swaps.button((column + 1).toString()) { move(GemMove.entries[4 + column]) }.layoutData = fill()
     }
     tools.button("Restore starting gems") {
-        layout = if (custom) customStart else Gems.example
+        layout = startingGems
         page.reset()
     }
-    page.hint("Match both rows to the targets. In Custom, pick a gem and click any cell to replace it.")
+    page.hint("Match both rows to the targets. Pick a gem and click any cell to replace it.")
 
     page.onEdit = { cell, action ->
-        if (custom && action == Edit.PLACE) {
+        if (action == Edit.PLACE) {
             if (cell < 8) {
                 layout = Gems.set(layout, cell, brush)
-                customStart = layout
+                startingGems = layout
             } else {
-                customTarget = Gems.set(customTarget, cell - 8, brush)
+                target = Gems.set(target, cell - 8, brush)
             }
 
             page.reset()
@@ -94,7 +78,7 @@ internal fun gemPage(folder: TabFolder) {
 
     page.onSolve = {
         val start = layout
-        val goal = target()
+        val goal = target
         page.search("The gem counts do not match the targets.") { search ->
             Gems.solve(start, goal, search)?.let { moves ->
                 val frames = moves.runningFold(start) { state, move -> move.apply(state) }
