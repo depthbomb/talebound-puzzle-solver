@@ -17,7 +17,7 @@ private const val APP_NAME = "Talebound Puzzle Solver"
 internal fun window(display: Display, openUrl: (String) -> Boolean = Program::launch): Shell = Shell(display).apply {
     text = APP_NAME
 
-    val icon = checkNotNull(PuzzlePage::class.java.getResourceAsStream("/icons/talebound-puzzle-solver.ico"))
+    val icon = checkNotNull(PuzzlePage::class.java.getResourceAsStream("/icons/app/icon.ico"))
     val frames = icon.use { ImageLoader().load(it) }
     val windowIcons = frames.map { Image(display, it) }.toTypedArray()
 

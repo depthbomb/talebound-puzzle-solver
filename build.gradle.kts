@@ -121,7 +121,7 @@ val packageImage = tasks.register<CreateImage>("jpackage") {
     description = "Creates a Windows x64 application image with a bundled runtime."
     val jdk = appJava.get().metadata
     val input = packageInput.map { it.destinationDir }
-    val icon = layout.projectDirectory.file("src/main/resources/icons/talebound-puzzle-solver.ico")
+    val icon = layout.projectDirectory.file("src/main/resources/icons/app/icon.ico")
 
     inputs.file(icon)
     inputs.dir(input)

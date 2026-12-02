@@ -70,7 +70,7 @@ internal fun openAbout(
         verticalSpacing = 16
     }
 
-    val appIcon = parent.images.first { it.bounds.width == 32 }
+    val appIcon = parent.images.first { it.bounds.width == 112 }
 
     Label(dialog, SWT.NONE).apply {
         image = appIcon
@@ -86,7 +86,7 @@ internal fun openAbout(
     DeveloperAvatar.loadInto(Label(dialog, SWT.NONE), avatarSource)
 
     Label(dialog, SWT.NONE).apply {
-        text = "depthbomb"
+        text = "By depthbomb"
         layoutData = GridData(SWT.FILL, SWT.CENTER, true, false)
     }
 

@@ -11,7 +11,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 internal object DeveloperAvatar {
-    private const val SIZE = 32
+    private const val SIZE = 64
     private const val URL = "https://avatars.githubusercontent.com/u/6052766"
 
     @OptIn(ExperimentalUuidApi::class)
@@ -27,7 +27,7 @@ internal object DeveloperAvatar {
     internal fun loadInto(label: Label, source: () -> InputStream) {
         val display = label.display
         val placeholder = checkNotNull(javaClass.getResourceAsStream("/icons/developer.png"))
-        label.image = placeholder.use { Image(display, it) }
+        label.image = placeholder.use { Image(display, ImageData(it).scaledTo(SIZE, SIZE)) }
 
         val download = Thread.startVirtualThread {
             val thumbnail = try {
