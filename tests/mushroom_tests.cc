@@ -239,5 +239,6 @@ int main()
         testBoardCoverage();
         testIrregularVariant(MushroomVariant::Small, {{0, 0}, {0, 4}, {2, 0}, {2, 4}}, 1024);
         testIrregularVariant(MushroomVariant::MiddleGaps, {{1, 1}, {1, 3}}, 6144);
+        testIrregularVariant(MushroomVariant::TopBottomGaps, {{0, 2}, {2, 2}}, 7168);
     });
 }

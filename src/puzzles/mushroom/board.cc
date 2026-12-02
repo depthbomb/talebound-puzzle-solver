@@ -52,6 +52,11 @@ bool MushroomBoard::hasCell(const MushroomCell cell) const
         return cell.row != 1 || (cell.column != 1 && cell.column != 3);
     }
 
+    if (m_variant == MushroomVariant::TopBottomGaps)
+    {
+        return cell.column != 2 || cell.row == 1;
+    }
+
     return true;
 }
 

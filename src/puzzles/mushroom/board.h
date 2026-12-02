@@ -8,7 +8,8 @@ enum class MushroomVariant
 {
     Standard,
     Small,
-    MiddleGaps
+    MiddleGaps,
+    TopBottomGaps
 };
 
 struct MushroomCell

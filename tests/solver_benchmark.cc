@@ -97,7 +97,8 @@ namespace
     void benchmarkMushroom(const int repetitions)
     {
         std::mt19937 random(11743);
-        for (const auto variant : {MushroomVariant::Standard, MushroomVariant::Small, MushroomVariant::MiddleGaps})
+        for (const auto variant : {MushroomVariant::Standard, MushroomVariant::Small,
+                                   MushroomVariant::MiddleGaps, MushroomVariant::TopBottomGaps})
         {
             std::vector<MushroomBoard> cases;
             for (int index = 0; index < 4096; ++index)

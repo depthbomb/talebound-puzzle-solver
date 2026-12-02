@@ -19,10 +19,11 @@ class MushroomPanel final : public wxPanel
 {
 private:
     MushroomBoard m_board = MushroomBoard::example();
-    std::array<MushroomBoard, 3> m_savedBoards = {
+    std::array<MushroomBoard, 4> m_savedBoards = {
         MushroomBoard::example(),
         MushroomBoard(MushroomVariant::Small),
-        MushroomBoard(MushroomVariant::MiddleGaps)
+        MushroomBoard(MushroomVariant::MiddleGaps),
+        MushroomBoard(MushroomVariant::TopBottomGaps)
     };
 
     MushroomBoard m_previewBoard;

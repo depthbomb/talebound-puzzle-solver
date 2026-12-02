@@ -102,9 +102,9 @@ namespace
     const MushroomEquations& equationsFor(const MushroomVariant variant)
     {
         // Reuse the elimination across edits; only the on/off state changes between solves.
-        static const std::array<MushroomEquations, 3> equations = {
+        static const std::array equations = {
             buildEquations(MushroomVariant::Standard), buildEquations(MushroomVariant::Small),
-            buildEquations(MushroomVariant::MiddleGaps)};
+            buildEquations(MushroomVariant::MiddleGaps), buildEquations(MushroomVariant::TopBottomGaps)};
         return equations.at(static_cast<std::size_t>(variant));
     }
 }

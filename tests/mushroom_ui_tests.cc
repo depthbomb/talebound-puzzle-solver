@@ -70,9 +70,11 @@ void testMushroomUi()
     require(tabs->GetPageCount() == 3 && tabs->GetPageText(0) == "Mushroom" && tabs->GetPageText(1) == "Flower",
         "Expected separate Mushroom and Flower tabs.");
     const auto* variants = find<wxChoice>(frame.get(), "puzzle-variant");
-    require(variants->GetCount() == 3, "Expected three variants.");
-    require(variants->GetString(0) == "1" && variants->GetString(1) == "2" && variants->GetString(2) == "3",
-        "Variants should be named only by number.");
+    require(variants->GetCount() == 4, "Expected four variants.");
+    for (unsigned int index = 0; index < variants->GetCount(); ++index)
+    {
+        require(variants->GetString(index) == wxString::Format("%u", index + 1), "Variants should be named only by number.");
+    }
     require(readGrid(frame.get()) == MushroomBoard::example(), "Initial board does not match the user's example.");
     auto* coordinates = find<wxTextCtrl>(frame.get(), "solution-coordinates");
     require(coordinates->GetValue().Contains("Row 1: columns 1, 2, 5, 6"), "Incorrect original solution text.");
@@ -138,11 +140,13 @@ void testMushroomUi()
         std::vector<const char*> missingControls;
         std::size_t cellCount;
     };
-    const std::array<VariantCase, 2> cases = {{
+    const std::array<VariantCase, 3> cases = {{
         {MushroomVariant::Small, {0, 1},
             {"cell-1-1", "cell-1-5", "cell-3-1", "cell-3-5", "cell-4-2", "cell-2-6"}, 11},
         {MushroomVariant::MiddleGaps, {0, 0},
-            {"cell-2-2", "cell-2-4", "solution-2-2", "solution-2-4"}, 13}
+            {"cell-2-2", "cell-2-4", "solution-2-2", "solution-2-4"}, 13},
+        {MushroomVariant::TopBottomGaps, {0, 0},
+            {"cell-1-3", "cell-3-3", "solution-1-3", "solution-3-3"}, 13}
     }};
     for (const auto& test : cases)
     {
