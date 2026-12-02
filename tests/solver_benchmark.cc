@@ -98,7 +98,8 @@ namespace
     {
         std::mt19937 random(11743);
         for (const auto variant : {MushroomVariant::Standard, MushroomVariant::Small,
-                                   MushroomVariant::MiddleGaps, MushroomVariant::TopBottomGaps})
+                                   MushroomVariant::MiddleGaps, MushroomVariant::TopBottomGaps,
+                                   MushroomVariant::SmallCenterGap})
         {
             std::vector<MushroomBoard> cases;
             for (int index = 0; index < 4096; ++index)

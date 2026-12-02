@@ -70,7 +70,7 @@ void testMushroomUi()
     require(tabs->GetPageCount() == 3 && tabs->GetPageText(0) == "Mushroom" && tabs->GetPageText(1) == "Flower",
         "Expected separate Mushroom and Flower tabs.");
     const auto* variants = find<wxChoice>(frame.get(), "puzzle-variant");
-    require(variants->GetCount() == 4, "Expected four variants.");
+    require(variants->GetCount() == 5, "Expected five variants.");
     for (unsigned int index = 0; index < variants->GetCount(); ++index)
     {
         require(variants->GetString(index) == wxString::Format("%u", index + 1), "Variants should be named only by number.");
@@ -137,16 +137,20 @@ void testMushroomUi()
     {
         MushroomVariant variant;
         MushroomCell impossibleCell;
+        MushroomCell previewClick;
         std::vector<const char*> missingControls;
         std::size_t cellCount;
     };
-    const std::array<VariantCase, 3> cases = {{
-        {MushroomVariant::Small, {0, 1},
+    const std::array<VariantCase, 4> cases = {{
+        {MushroomVariant::Small, {0, 1}, {1, 2},
             {"cell-1-1", "cell-1-5", "cell-3-1", "cell-3-5", "cell-4-2", "cell-2-6"}, 11},
-        {MushroomVariant::MiddleGaps, {0, 0},
+        {MushroomVariant::MiddleGaps, {0, 0}, {1, 2},
             {"cell-2-2", "cell-2-4", "solution-2-2", "solution-2-4"}, 13},
-        {MushroomVariant::TopBottomGaps, {0, 0},
-            {"cell-1-3", "cell-3-3", "solution-1-3", "solution-3-3"}, 13}
+        {MushroomVariant::TopBottomGaps, {0, 0}, {1, 2},
+            {"cell-1-3", "cell-3-3", "solution-1-3", "solution-3-3"}, 13},
+        {MushroomVariant::SmallCenterGap, {0, 2}, {1, 1},
+            {"cell-1-1", "cell-1-5", "cell-2-3", "cell-3-1", "cell-3-5",
+             "solution-1-1", "solution-1-5", "solution-2-3", "solution-3-1", "solution-3-5"}, 10}
     }};
     for (const auto& test : cases)
     {
@@ -168,7 +172,7 @@ void testMushroomUi()
         click(frame.get(), "clear-board");
         require(readGrid(frame.get(), test.variant).isClear(), "Clear did not clear the board.");
         MushroomBoard board(test.variant);
-        board.applyClick({1, 2});
+        board.applyClick(test.previewClick);
         for (const auto cell : board.cells())
         {
             if (board.isOn(cell))
@@ -177,7 +181,8 @@ void testMushroomUi()
             }
         }
         verifyDisplayedSolution(frame.get(), board);
-        require(coordinates->GetValue().Contains("Row 2: columns 3"), "Solution uses incorrect coordinates.");
+        const auto expectedText = wxString::Format("Row %d: columns %d", test.previewClick.row + 1, test.previewClick.column + 1);
+        require(coordinates->GetValue().Contains(expectedText), "Solution uses incorrect coordinates.");
         require(!coordinates->GetValue().Contains("Row 4"), "Solution includes a nonexistent row.");
         click(frame.get(), "preview-solution");
         require(!find<wxChoice>(frame.get(), "puzzle-variant")->IsEnabled(), "Preview permits variant changes.");
@@ -193,7 +198,7 @@ void testMushroomUi()
     {
         selectVariant(frame.get(), static_cast<int>(test.variant));
         MushroomBoard board(test.variant);
-        board.applyClick({1, 2});
+        board.applyClick(test.previewClick);
         require(readGrid(frame.get(), test.variant) == board, "Variant switching lost its starting grid.");
     }
 }

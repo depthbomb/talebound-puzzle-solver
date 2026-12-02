@@ -40,11 +40,12 @@ bool MushroomBoard::hasCell(const MushroomCell cell) const
         return false;
     }
 
-    if (m_variant == MushroomVariant::Small)
+    if (m_variant == MushroomVariant::Small || m_variant == MushroomVariant::SmallCenterGap)
     {
         const bool corner =
             (cell.row == 0 || cell.row == rows() - 1) && (cell.column == 0 || cell.column == columns() - 1);
-        return !corner;
+        const bool centerGap = m_variant == MushroomVariant::SmallCenterGap && cell == MushroomCell{1, 2};
+        return !corner && !centerGap;
     }
 
     if (m_variant == MushroomVariant::MiddleGaps)
