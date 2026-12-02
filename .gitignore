@@ -1,6 +1,5 @@
-/build/
-/bin/
-/out/
-/cmake-build-*/
-/.idea/
-/CMakeUserPresets.json
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
