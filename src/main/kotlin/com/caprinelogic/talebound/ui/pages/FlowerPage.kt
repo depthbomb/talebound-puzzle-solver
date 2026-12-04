@@ -13,7 +13,7 @@ private fun flowers(grid: Grid, layout: IntArray, paths: List<FlowerPath> = empt
     val owners = IntArray(grid.size)
     val previous = IntArray(grid.size) { -1 }
     val next = IntArray(grid.size) { -1 }
-    for ((color, route) in paths) {
+    for ((val color, val route = cells) in paths) {
         var last = -1
         for (cell in route) {
             owners[cell] = color
