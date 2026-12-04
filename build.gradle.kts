@@ -1,3 +1,6 @@
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.shadow)
@@ -18,6 +21,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.kotlinx.collections.immutable)
     implementation(libs.swt.win32) {
         isTransitive = false // The platform jar contains both the SWT classes and their native libraries.
     }
@@ -27,10 +31,18 @@ val entryPoint = "com.caprinelogic.talebound.MainKt"
 val nativeAccess = "--enable-native-access=ALL-UNNAMED"
 val appJava = javaToolchains.launcherFor(java.toolchain)
 
+abstract class BuildTimestamp : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = OffsetDateTime.now().format(DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss xxx"))
+}
+
 val buildInfo = tasks.register<WriteProperties>("generateBuildInfo") {
-    description = "Records the version and Git revision displayed in the About window."
+    description = "Records build info to be displayed in the About window."
     destinationFile.set(layout.buildDirectory.file("generated/about/talebound-build.properties"))
     property("version", project.version.toString())
+    property("buildDate", providers.of(BuildTimestamp::class) {})
+
+    val jdk = appJava.get().metadata
+    property("jdk", "${jdk.vendor} ${jdk.javaRuntimeVersion}")
 
     val commit = if (rootProject.file(".git").exists()) {
         try {
@@ -148,7 +160,7 @@ val packageImage = tasks.register<CreateImage>("jpackage") {
         "--dest", image.parentFile,
         "--runtime-image", runtimeDir.get().asFile,
         "--java-options", nativeAccess,
-        "--java-options", "-Dswt.library.path=\$APPDIR",
+        "--java-options", $$"-Dswt.library.path=$APPDIR",
     )
     doFirst { files.delete { delete(image) } }
 }

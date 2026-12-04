@@ -2,6 +2,7 @@ package com.caprinelogic.talebound.ui
 
 import com.caprinelogic.talebound.ui.controls.label
 import com.caprinelogic.talebound.ui.controls.line
+import kotlinx.collections.immutable.persistentMapOf
 import org.eclipse.swt.SWT
 import org.eclipse.swt.graphics.Font
 import org.eclipse.swt.layout.GridData
@@ -10,9 +11,15 @@ import org.eclipse.swt.widgets.*
 import java.io.InputStream
 import java.util.*
 
-private const val DEVELOPER = "depthbomb"
-private const val PROFILE_URL = "https://github.com/$DEVELOPER"
-private const val SOURCE_URL = "$PROFILE_URL/talebound-puzzle-solver"
+private data class DeveloperCredit(val avatarUrl: String, val role: String)
+
+private val developers = persistentMapOf(
+    "depthbomb" to DeveloperCredit(
+        avatarUrl = "https://avatars.githubusercontent.com/u/6052766?s=64",
+        role = "Developer"
+    ),
+)
+private const val SOURCE_URL = "https://github.com/depthbomb/talebound-puzzle-solver"
 
 private object BuildInfo {
     private val properties = Properties().apply {
@@ -21,6 +28,8 @@ private object BuildInfo {
 
     val version: String? = properties.getProperty("version")
     val commit: String? = properties.getProperty("commit")?.takeIf { it.isNotBlank() }
+    val buildDate: String? = properties.getProperty("buildDate")
+    val jdk: String? = properties.getProperty("jdk")
 }
 
 private fun Composite.heading(caption: String, scale: Float = 1f) {
@@ -62,21 +71,29 @@ private fun Composite.addBuildDetails(appName: String, openUrl: (String) -> Bool
 
         openLinksWith(openUrl)
     }
+    BuildInfo.buildDate?.let { details.label("Built on $it") }
+    BuildInfo.jdk?.let { details.label("Running on $it") }
 }
 
-private fun Composite.addDeveloperCredit(openUrl: (String) -> Boolean, avatarSource: () -> InputStream) {
-    val avatar = Label(this, SWT.NONE).apply {
-        layoutData = GridData(SWT.CENTER, SWT.CENTER, false, false)
+private fun Composite.addDeveloperCredit(
+    username: String,
+    credit: DeveloperCredit,
+    openUrl: (String) -> Boolean,
+    avatarSource: (String) -> InputStream,
+) {
+    val row = line(2).apply {
+        (layoutData as GridData).horizontalSpan = 2
+        (layout as GridLayout).horizontalSpacing = 6
     }
+    val avatar = Label(row, SWT.NONE)
+    DeveloperAvatar.loadInto(avatar, credit.avatarUrl, avatarSource)
 
-    DeveloperAvatar.loadInto(avatar, avatarSource)
-
-    val details = line(1)
-    (details.layout as GridLayout).verticalSpacing = 2
-    details.heading(DEVELOPER)
-    details.label("Developer")
+    val details = row.line(1)
+    (details.layout as GridLayout).verticalSpacing = 1
+    details.heading(username, scale = 1.25f)
+    details.label(credit.role)
     Link(details, SWT.NONE).apply {
-        text = "<a href=\"$PROFILE_URL\">GitHub profile</a>"
+        text = "<a href=\"https://github.com/$username\">GitHub</a>"
         openLinksWith(openUrl)
     }
 }
@@ -84,7 +101,7 @@ private fun Composite.addDeveloperCredit(openUrl: (String) -> Boolean, avatarSou
 internal fun openAbout(
     parent: Shell,
     openUrl: (String) -> Boolean,
-    avatarSource: () -> InputStream = DeveloperAvatar::openStream,
+    avatarSource: (String) -> InputStream = DeveloperAvatar::openStream,
 ) {
     val dialog = Shell(parent, SWT.DIALOG_TRIM or SWT.PRIMARY_MODAL)
     dialog.text = "About"
@@ -109,7 +126,9 @@ internal fun openAbout(
         layoutData = GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1)
     }
 
-    dialog.addDeveloperCredit(openUrl, avatarSource)
+    for ([username, credit] in developers) {
+        dialog.addDeveloperCredit(username, credit, openUrl, avatarSource)
+    }
 
     val preferred = dialog.computeSize(SWT.DEFAULT, SWT.DEFAULT)
 
