@@ -75,8 +75,10 @@ tasks.shadowJar {
 }
 
 val packageInput = tasks.register<Sync>("prepareJpackageInput") {
-    description = "Stages the application JAR and license for jpackage."
-    from(tasks.shadowJar.flatMap { it.archiveFile }) { rename { "talebound.jar" } }
+    description = "Stages the application JAR, SWT native libraries and license for jpackage."
+    val appJar = tasks.shadowJar.flatMap { it.archiveFile }
+    from(appJar) { rename { "talebound.jar" } }
+    from(zipTree(appJar)) { include("*.dll") }
     from("LICENSE")
     into(layout.buildDirectory.dir("jpackage/input"))
 }
@@ -143,6 +145,7 @@ val packageImage = tasks.register<CreateImage>("jpackage") {
         "--dest", image.parentFile,
         "--runtime-image", runtimeDir.get().asFile,
         "--java-options", nativeAccess,
+        "--java-options", "-Dswt.library.path=\$APPDIR",
     )
     doFirst { files.delete { delete(image) } }
 }
