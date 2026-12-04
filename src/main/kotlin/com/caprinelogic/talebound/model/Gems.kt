@@ -8,6 +8,7 @@ internal sealed class GemMove(internal val title: String) {
         GemMove(if (rows == 2) "Swap column ${column + 1}" else "Shift column ${column + 1} up")
 }
 
+@MustUseReturnValues
 internal enum class GemBoard(
     rows: Int,
     internal val columns: Int,
