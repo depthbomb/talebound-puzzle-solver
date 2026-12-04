@@ -64,7 +64,7 @@ private fun Tile.drawLink(grid: Grid, cell: Int, neighbor: Int, color: Int) {
 }
 
 internal fun flowerPage(folder: TabFolder) {
-    val page = PuzzlePage(folder, "Flower")
+    val page = PuzzlePage(folder, "Garden Trails")
     val tools = page.tools
     var grid = Grid(5, 5)
     var endpoints = IntArray(grid.size).apply {

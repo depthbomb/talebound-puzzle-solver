@@ -25,7 +25,7 @@ private fun mushrooms(board: MushroomBoard, state: Long, moves: List<Int> = empt
 }
 
 internal fun mushroomPage(folder: TabFolder) {
-    val page = PuzzlePage(folder, "Mushroom")
+    val page = PuzzlePage(folder, "Vines Out")
     val tools = page.tools
     var board = MushroomBoard.STANDARD
     val states = LongArray(MushroomBoard.entries.size).apply { this[0] = MushroomBoard.example }

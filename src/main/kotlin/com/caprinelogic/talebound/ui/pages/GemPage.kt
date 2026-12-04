@@ -23,7 +23,7 @@ private fun gems(board: GemBoard, layout: Int, target: Int, nextMove: GemMove? =
 }
 
 internal fun gemPage(folder: TabFolder) {
-    val page = PuzzlePage(folder, "Gems")
+    val page = PuzzlePage(folder, "Rubies Cube")
     val tools = page.tools
     val inputs = GemBoard.entries.map(::GemInput)
     var input = inputs.first()

@@ -46,7 +46,7 @@ private fun tiling(board: TetrisBoard, path: List<Placement>, shown: Int): Scene
 }
 
 internal fun tetrisPage(folder: TabFolder) {
-    val page = PuzzlePage(folder, "Tetris")
+    val page = PuzzlePage(folder, "Blood Crate")
     var board = TetrisBoard.RECTANGLE
     val counts = intArrayOf(2, 1, 1, 1, 1, 2, 0)
     val tools = page.tools

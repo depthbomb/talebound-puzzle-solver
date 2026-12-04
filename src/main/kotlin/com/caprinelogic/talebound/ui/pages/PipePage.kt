@@ -30,7 +30,7 @@ private fun pipes(
 }
 
 internal fun pipePage(folder: TabFolder) {
-    val page = PuzzlePage(folder, "Pipe")
+    val page = PuzzlePage(folder, "Leaky Pipes")
     val tools = page.tools
     var variant = 0
     var custom = PipeBoard(Grid(5, 5), IntArray(25))
