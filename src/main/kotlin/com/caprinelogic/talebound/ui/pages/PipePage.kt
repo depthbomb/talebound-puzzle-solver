@@ -2,9 +2,7 @@ package com.caprinelogic.talebound.ui.pages
 
 import com.caprinelogic.talebound.model.Grid
 import com.caprinelogic.talebound.model.PipeBoard
-import com.caprinelogic.talebound.ui.board.Artwork
-import com.caprinelogic.talebound.ui.board.Edit
-import com.caprinelogic.talebound.ui.board.Scene
+import com.caprinelogic.talebound.ui.board.*
 import com.caprinelogic.talebound.ui.controls.*
 import org.eclipse.swt.widgets.TabFolder
 

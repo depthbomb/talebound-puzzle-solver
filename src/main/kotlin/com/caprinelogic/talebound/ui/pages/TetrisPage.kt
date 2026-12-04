@@ -1,12 +1,7 @@
 package com.caprinelogic.talebound.ui.pages
 
-import com.caprinelogic.talebound.model.Piece
-import com.caprinelogic.talebound.model.Placement
-import com.caprinelogic.talebound.model.TetrisBoard
-import com.caprinelogic.talebound.model.bit
-import com.caprinelogic.talebound.ui.board.INK
-import com.caprinelogic.talebound.ui.board.Palette
-import com.caprinelogic.talebound.ui.board.Scene
+import com.caprinelogic.talebound.model.*
+import com.caprinelogic.talebound.ui.board.*
 import com.caprinelogic.talebound.ui.controls.*
 import org.eclipse.swt.SWT
 import org.eclipse.swt.layout.GridData

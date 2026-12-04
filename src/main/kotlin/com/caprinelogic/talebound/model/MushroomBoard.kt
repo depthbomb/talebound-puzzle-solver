@@ -81,7 +81,7 @@ private class ClickSystem(cells: List<Int>, clicks: LongArray) {
         }
 
         var particular = 0L
-        for ((row, cell) in pivots.withIndex()) {
+        for ([row, cell] in pivots.withIndex()) {
             if (oddParity(rowMasks[row] and state)) {
                 particular = particular or bit(cell)
             }

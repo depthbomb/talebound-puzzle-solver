@@ -27,7 +27,7 @@ internal enum class GemBoard(
     }
     internal val columnShifts = List(columns) { GemMove.ColumnShift(it, rows) }
     internal val moves = buildList<GemMove> {
-        for ((right, left) in rowShifts) {
+        for ([right, left] in rowShifts) {
             add(right)
             add(left)
         }
@@ -86,6 +86,7 @@ internal enum class GemBoard(
         val backward = GemFrontier(this, goal, backward = true)
         while (forward.size > 0 && backward.size > 0) {
             search.check()
+
             val meeting = if (forward.size <= backward.size) {
                 forward.expandToward(backward)
             } else {
@@ -121,7 +122,7 @@ private class GemFrontier(private val board: GemBoard, private val root: Int, pr
     fun expandToward(other: GemFrontier): Int? {
         repeat(queue.size) {
             val state = queue.removeFirst()
-            for ((index, move) in board.moves.withIndex()) {
+            for ([index, move] in board.moves.withIndex()) {
                 val next = board.apply(state, move, reverse = backward)
                 if (parentMove[next] != 0.toByte()) {
                     continue
@@ -145,6 +146,7 @@ private class GemFrontier(private val board: GemBoard, private val root: Int, pr
         while (state != root) {
             val move = board.moves[parentMove[state] - 1]
             add(move)
+
             state = board.apply(state, move, reverse = !backward)
         }
     }

@@ -1,8 +1,6 @@
 package com.caprinelogic.talebound.ui.pages
 
-import com.caprinelogic.talebound.model.BeamDirection
-import com.caprinelogic.talebound.model.MirrorBeam
-import com.caprinelogic.talebound.model.MirrorBoard
+import com.caprinelogic.talebound.model.*
 import com.caprinelogic.talebound.ui.board.*
 import com.caprinelogic.talebound.ui.controls.choice
 import com.caprinelogic.talebound.ui.controls.label
@@ -49,11 +47,13 @@ private fun mirrors(board: MirrorBoard, path: MirrorBeam, step: Int? = null): Sc
     return Scene(board.grid, nextCell = next) { cell ->
         val tile = board.tiles[cell]
         val guide = stepsByCell[cell]
-        square(when {
-            tile == '#' -> 0x514C5B
-            cell == next -> GOLD
-            else -> 0xF5F1F7
-        })
+        square(
+            when {
+                tile == '#' -> 0x514C5B
+                cell == next -> GOLD
+                else -> 0xF5F1F7
+            }
+        )
         when (tile) {
             '|', '-', '/', '\\' -> mirror(if (step == null) tile else guide?.surface ?: tile)
         }
@@ -84,20 +84,22 @@ internal fun mirrorPage(folder: TabFolder) {
     page.onSolve = {
         val layout = board
         val path = layout.solution
-        page.showReplay(Replay(
-            steps = path.steps.size,
-            initial = 0,
-            caption = { index ->
-                val step = path.steps.getOrNull(index)
-                if (step == null) {
-                    "The beam reaches the outlet."
-                } else {
-                    val direction = step.outgoing.name.lowercase()
-                    "Aim the beam $direction at ${layout.grid.name(step.cell)}."
-                }
-            },
-            scene = { step -> mirrors(layout, path, step) },
-        ))
+        page.showReplay(
+            Replay(
+                steps = path.steps.size,
+                initial = 0,
+                caption = { index ->
+                    val step = path.steps.getOrNull(index)
+                    if (step == null) {
+                        "The beam reaches the outlet."
+                    } else {
+                        val direction = step.outgoing.name.lowercase()
+                        "Aim the beam $direction at ${layout.grid.name(step.cell)}."
+                    }
+                },
+                scene = { step -> mirrors(layout, path, step) },
+            )
+        )
     }
     page.reset()
 }

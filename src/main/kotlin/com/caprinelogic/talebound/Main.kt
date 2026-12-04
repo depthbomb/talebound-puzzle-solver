@@ -5,9 +5,7 @@ import com.caprinelogic.talebound.ui.pages.*
 import org.eclipse.swt.SWT
 import org.eclipse.swt.graphics.Image
 import org.eclipse.swt.graphics.ImageLoader
-import org.eclipse.swt.layout.FillLayout
-import org.eclipse.swt.layout.GridData
-import org.eclipse.swt.layout.GridLayout
+import org.eclipse.swt.layout.*
 import org.eclipse.swt.program.Program
 import org.eclipse.swt.widgets.*
 

@@ -50,13 +50,16 @@ internal class MirrorBoard private constructor(
             edges[cell] = edges[cell] or direction.bit
             val row = cell / grid.columns + direction.dy
             val column = cell % grid.columns + direction.dx
+
             require(row in 0 until grid.rows && column in 0 until grid.columns) { "Beam leaves $title." }
+
             cell = row * grid.columns + column
 
             val tile = tiles[cell]
             if (tile != '#') {
                 edges[cell] = edges[cell] or direction.opposite.bit
             }
+
             when (tile) {
                 '#', 'I', 'O' -> {
                     require(tile == destination && steps.size == directions.size) { "Unexpected beam endpoint in $title." }

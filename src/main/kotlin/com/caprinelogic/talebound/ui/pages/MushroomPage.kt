@@ -3,10 +3,7 @@ package com.caprinelogic.talebound.ui.pages
 import com.caprinelogic.talebound.model.MushroomBoard
 import com.caprinelogic.talebound.model.bit
 import com.caprinelogic.talebound.ui.board.*
-import com.caprinelogic.talebound.ui.controls.button
-import com.caprinelogic.talebound.ui.controls.choice
-import com.caprinelogic.talebound.ui.controls.label
-import com.caprinelogic.talebound.ui.controls.line
+import com.caprinelogic.talebound.ui.controls.*
 import org.eclipse.swt.widgets.TabFolder
 
 private fun mushrooms(board: MushroomBoard, state: Long, moves: List<Int> = emptyList(), step: Int = 0): Scene {

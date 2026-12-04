@@ -1,8 +1,6 @@
 package com.caprinelogic.talebound.ui.pages
 
-import com.caprinelogic.talebound.model.FlowerPath
-import com.caprinelogic.talebound.model.Flowers
-import com.caprinelogic.talebound.model.Grid
+import com.caprinelogic.talebound.model.*
 import com.caprinelogic.talebound.ui.board.*
 import com.caprinelogic.talebound.ui.controls.*
 import org.eclipse.swt.widgets.TabFolder
