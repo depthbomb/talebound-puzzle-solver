@@ -73,36 +73,40 @@ internal class MirrorBoard private constructor(
     }
 
     internal companion object {
+        private const val VARIANT_1_LAYOUT = """
+            ######O##
+            #|./#.//#
+            #-...../#
+            ##./#.###
+            #/..-../#
+            #/....#.#
+            #..-.|/.#
+            #//..|./#
+            ##I######
+        """.trimIndent()
+
+        private const val VARIANT_2_LAYOUT = """
+            #######O#
+            #|//#|.|#
+            #.../..-#
+            #.-.../.#
+            #...#..##
+            #|#-...|#
+            #..../.|#
+            #//./...#
+            #I#######
+        """.trimIndent()
+
         internal val variants = listOf(
             MirrorBoard(
                 title = "Variant 1",
-                rows = listOf(
-                    "######O##",
-                    "#|./#.//#",
-                    "#-...../#",
-                    "##./#.###",
-                    "#/..-../#",
-                    "#/....#.#",
-                    "#..-.|/.#",
-                    "#//..|./#",
-                    "##I######",
-                ),
+                rows = VARIANT_1_LAYOUT.lines(),
                 startingDirections = listOf(EAST, EAST, NORTH, EAST),
                 solutionDirections = listOf(EAST, NORTH, WEST, NORTH, NORTH, WEST, SOUTH, EAST, NORTH, WEST, NORTH),
             ),
             MirrorBoard(
                 title = "Variant 2",
-                rows = listOf(
-                    "#######O#",
-                    "#|//#|.|#",
-                    "#.../..-#",
-                    "#.-.../.#",
-                    "#...#..##",
-                    "#|#-...|#",
-                    "#..../.|#",
-                    "#//./...#",
-                    "#I#######",
-                ),
+                rows = VARIANT_2_LAYOUT.lines(),
                 startingDirections = listOf(EAST, NORTH),
                 solutionDirections = listOf(NORTH, NORTH, EAST, EAST, SOUTH, EAST, SOUTH, WEST, NORTH, EAST, NORTH),
             ),
