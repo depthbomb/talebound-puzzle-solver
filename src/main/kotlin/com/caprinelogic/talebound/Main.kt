@@ -38,6 +38,7 @@ internal fun window(display: Display, openUrl: (String) -> Boolean = Program::la
     folder.layoutData = GridData(SWT.FILL, SWT.FILL, true, true)
 
     tetrisPage(folder)
+    mirrorPage(folder)
     flowerPage(folder)
     mushroomPage(folder)
     pipePage(folder)

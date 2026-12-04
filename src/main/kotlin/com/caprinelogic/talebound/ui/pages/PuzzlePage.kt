@@ -159,8 +159,7 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
         worker = null
         replay = null
 
-        tools.setInputsEnabled(true)
-        board.editable = true
+        setInputEnabled(true)
         board.scene = startingScene()
 
         solve.text = "Solve"
@@ -199,8 +198,7 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
         val display = root.display
         val timeLimit = seconds
         solve.text = "Cancel"
-        tools.setInputsEnabled(false)
-        board.editable = false
+        setInputEnabled(false)
 
         worker = thread(start = false, isDaemon = true, name = "Talebound solver") {
             var error = noSolution
@@ -244,6 +242,16 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
             return
         }
 
+        showReplay(result)
+    }
+
+    private fun setInputEnabled(enabled: Boolean) {
+        tools.setInputsEnabled(enabled)
+        board.editable = enabled
+    }
+
+    internal fun showReplay(result: Replay) {
+        setInputEnabled(false)
         replay = result
         solve.text = "Solve"
         solve.isEnabled = false
