@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.caprinelogic.talebound"
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     mavenCentral()
@@ -38,10 +38,10 @@ val buildInfo = tasks.register<WriteProperties>("generateBuildInfo") {
             }.standardOutput.asText.get().trim()
         } catch (error: GradleException) {
             logger.info("Git revision is unavailable.", error)
-            ""
+            "INDEV"
         }
     } else {
-        ""
+        "INDEV"
     }
     property("commit", commit)
 }
