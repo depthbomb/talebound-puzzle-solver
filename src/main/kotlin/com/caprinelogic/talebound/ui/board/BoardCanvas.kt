@@ -1,6 +1,6 @@
 package com.caprinelogic.talebound.ui.board
 
-import com.caprinelogic.talebound.ui.controls.setInputsEnabled
+import com.caprinelogic.talebound.model.GemBoard
 import org.eclipse.swt.SWT
 import org.eclipse.swt.accessibility.AccessibleAdapter
 import org.eclipse.swt.accessibility.AccessibleEvent
@@ -9,15 +9,11 @@ import org.eclipse.swt.graphics.Rectangle
 import org.eclipse.swt.widgets.Canvas
 import org.eclipse.swt.widgets.Composite
 
-internal class BoardCanvas(parent: Composite) {
+internal class BoardCanvas(parent: Composite, private val advanceReplay: () -> Unit) {
     internal val control = Canvas(parent, SWT.DOUBLE_BUFFERED or SWT.BORDER)
     private val palette = Palette(control)
-    internal var moveButtons: BoardMoveButtons? = null
+    private var moveButtons: BoardMoveButtons? = null
     internal var editable: Boolean = true
-        set(value) {
-            field = value
-            control.setInputsEnabled(value)
-        }
     internal var edit: (Int, Edit) -> Unit = { _, _ -> }
     internal var brushKey: (Int) -> Boolean = { false }
     internal var replayKey: (Int) -> Boolean = { false }
@@ -25,6 +21,7 @@ internal class BoardCanvas(parent: Composite) {
         set(value) {
             field = value
             selected = selected.coerceIn(0, (value?.grid?.size ?: 1) - 1)
+            moveButtons?.highlight(value?.nextMove)
             layoutMoveButtons()
             control.redraw()
         }
@@ -91,6 +88,11 @@ internal class BoardCanvas(parent: Composite) {
                 event.result = "Puzzle board, ${scene?.grid?.name(selected).orEmpty()}"
             }
         })
+    }
+
+    internal fun setGemBoard(board: GemBoard) {
+        moveButtons?.dispose()
+        moveButtons = BoardMoveButtons(control, board, palette[GOLD], advanceReplay)
     }
 
     private fun geometry(board: Scene): Rectangle {

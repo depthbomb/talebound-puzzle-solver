@@ -8,6 +8,7 @@ internal const val PAPER = 0xF5F7F5
 internal const val LINE = 0xCFDAD8
 internal const val TEAL = 0x157C75
 internal const val WHITE = 0xFFFFFF
+internal const val GOLD = 0xFADEA2
 
 internal class Palette(parent: Composite) {
     private val display = parent.display

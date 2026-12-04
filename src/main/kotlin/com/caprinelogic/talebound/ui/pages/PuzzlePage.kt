@@ -60,7 +60,7 @@ internal class PuzzlePage(folder: TabFolder, name: String) {
 
         tools = createToolsPanel()
 
-        board = BoardCanvas(root)
+        board = BoardCanvas(root) { showStep(position + 1) }
         board.control.layoutData = fill(vertical = true)
         board.edit = { cell, action -> onEdit(cell, action) }
         board.brushKey = { key -> onBrushKey(key) }
