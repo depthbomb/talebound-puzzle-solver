@@ -39,12 +39,16 @@ internal class BoardCanvas(parent: Composite, private val advanceReplay: () -> U
             val bounds = geometry(board)
             if (bounds.contains(event.x, event.y)) {
                 control.forceFocus()
+                val side = bounds.width / board.grid.columns
+                val cell = (event.y - bounds.y) / side * board.grid.columns + (event.x - bounds.x) / side
                 if (!editable) {
+                    if (event.button == 1 && cell == board.nextCell) {
+                        advanceReplay()
+                    }
                     return@addListener
                 }
 
-                val side = bounds.width / board.grid.columns
-                selected = (event.y - bounds.y) / side * board.grid.columns + (event.x - bounds.x) / side
+                selected = cell
                 when (event.button) {
                     1 -> edit(selected, Edit.PLACE)
                     3 -> edit(selected, Edit.RIGHT_CLICK)

@@ -9,11 +9,12 @@ import com.caprinelogic.talebound.ui.controls.label
 import com.caprinelogic.talebound.ui.controls.line
 import org.eclipse.swt.widgets.TabFolder
 
-private fun mushrooms(board: MushroomBoard, state: Long, moves: List<Int> = emptyList(), step: Int = 0): Scene =
-    Scene(board.grid) { cell ->
+private fun mushrooms(board: MushroomBoard, state: Long, moves: List<Int> = emptyList(), step: Int = 0): Scene {
+    val nextCell = moves.getOrNull(step)
+    return Scene(board.grid, nextCell = nextCell) { cell ->
         if (board.active and bit(cell) != 0L) {
-            val next = moves.getOrNull(step) == cell
-            square(if (next) 0xFADEA2 else WHITE)
+            val next = nextCell == cell
+            square(if (next) GOLD else WHITE)
             icon(Artwork.MUSHROOM, if (state and bit(cell) != 0L) 1 else 0, inset = size / 10)
             val index = moves.indexOf(cell)
             if (index >= step) {
@@ -21,6 +22,7 @@ private fun mushrooms(board: MushroomBoard, state: Long, moves: List<Int> = empt
             }
         }
     }
+}
 
 internal fun mushroomPage(folder: TabFolder) {
     val page = PuzzlePage(folder, "Mushroom")
@@ -51,7 +53,7 @@ internal fun mushroomPage(folder: TabFolder) {
         states[MushroomBoard.STANDARD.ordinal] = MushroomBoard.example
         page.reset()
     }
-    page.hint("Click to toggle thorns. Right-click to clear them. Numbers show the press order. Gold marks the next press.")
+    page.hint("Click to toggle thorns. Right-click to clear them. During replay, the numbers show the press order. Click the gold mushroom to advance.")
 
     page.onEdit = { cell, action ->
         if (board.active and bit(cell) != 0L && action != Edit.ROTATE) {
