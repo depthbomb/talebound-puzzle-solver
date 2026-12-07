@@ -4,7 +4,7 @@ A Windows desktop app that shows step-by-step solutions to six puzzles in World 
 
 ## Downloading
 
-Download the `.zip` from the [latest release](https://github.com/depthbomb/talebound-puzzle-solver/releases/latest), extract it, and run it.
+Download the setup from the [latest release](https://github.com/depthbomb/talebound-puzzle-solver/releases/latest) and run it.
 
 ## Screenshots
 

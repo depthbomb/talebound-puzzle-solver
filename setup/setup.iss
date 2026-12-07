@@ -4,7 +4,7 @@
 
 #include "scripts\InnoWOF.iss"
 
-#define MyAppName "TaleboundPuzzleSolver"
+#define MyAppName "Talebound Puzzle Solver"
 #define MyAppVersion "1.2.0"
 #define MyAppPublisher "Caprine Logic"
 #define MyAppExeName "talebound-puzzle-solver.exe"
