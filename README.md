@@ -1,4 +1,4 @@
-# talebound-puzzle-solver
+# Talebound Puzzle Solver
 
 A Windows desktop app that shows step-by-step solutions to six puzzles in World of Warcraft’s Talebound game mode.
 
