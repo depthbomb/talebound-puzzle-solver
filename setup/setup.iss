@@ -5,7 +5,7 @@
 #include "scripts\InnoWOF.iss"
 
 #define MyAppName "Talebound Puzzle Solver"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.2.1"
 #define MyAppPublisher "Caprine Logic"
 #define MyAppExeName "talebound-puzzle-solver.exe"
 #define DoubleAmp(Value) StringChange(Value, "&", "&&")
