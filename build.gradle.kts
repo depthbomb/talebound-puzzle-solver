@@ -8,9 +8,10 @@ plugins {
 }
 
 group = "com.caprinelogic.talebound"
-version = "1.2.0"
+version = "1.2.1"
 
 repositories {
+    google()
     mavenCentral()
 }
 
@@ -21,11 +22,14 @@ kotlin {
     }
 }
 
+val r8 = configurations.create("r8")
+
 dependencies {
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.swt.win32) {
         isTransitive = false // The platform jar contains both the SWT classes and their native libraries.
     }
+    r8("com.android.tools:r8:9.5.33")
 }
 
 val entryPoint = "com.caprinelogic.talebound.MainKt"
@@ -78,23 +82,57 @@ tasks.register<JavaExec>("run") {
 tasks.shadowJar {
     manifest.attributes("Main-Class" to entryPoint, "Enable-Native-Access" to "ALL-UNNAMED")
     exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
+    // R8 fails on duplicate multi-release classes when merged by Shadow
+    exclude("META-INF/versions/**")
     // The Win32 UI uses SWT directly. Only its optional AWT bridge needs java.desktop.
     exclude("org/eclipse/swt/awt/**", "swt-awt-win32-*.dll")
     sourceSetsClassesDirs.setFrom(sourceSets.main.get().output.classesDirs.filter { it.isDirectory })
-    minimize {
-        // SWT resolves widget and accessibility classes from native callbacks.
-        exclude(dependency("org.eclipse.platform:org.eclipse.swt.win32.win32.x86_64:.*"))
-    }
     filesMatching("META-INF/*.kotlin_module") {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
 }
 
+val r8Jar = tasks.register<JavaExec>("r8Jar") {
+    group = "build"
+    description = "Shrinks, optimizes, and obfuscates the shadowed JAR using R8."
+    dependsOn(tasks.shadowJar)
+
+    val inputJar = tasks.shadowJar.flatMap { it.archiveFile }
+    val outputJar = layout.buildDirectory.file("libs/${project.name}-${project.version}-r8.jar")
+    val mappingFile = layout.buildDirectory.file("outputs/mapping/mapping.txt")
+    val rulesFile = layout.projectDirectory.file("proguard-rules.pro")
+    val jdkHome = appJava.get().metadata.installationPath.asFile
+
+    inputs.file(inputJar)
+    inputs.file(rulesFile)
+    inputs.property("jdkHome", jdkHome.absolutePath)
+    outputs.file(outputJar)
+    outputs.file(mappingFile)
+
+    classpath = r8
+    mainClass.set("com.android.tools.r8.R8")
+
+    doFirst {
+        mappingFile.get().asFile.parentFile.mkdirs()
+        args(
+            "--release",
+            "--classfile",
+            "--output", outputJar.get().asFile.absolutePath,
+            "--pg-conf", rulesFile.asFile.absolutePath,
+            "--pg-map-output", mappingFile.get().asFile.absolutePath,
+            "--lib", jdkHome.absolutePath,
+            inputJar.get().asFile.absolutePath
+        )
+    }
+}
+
 val packageInput = tasks.register<Sync>("prepareJpackageInput") {
     description = "Stages the application JAR, SWT native libraries and license for jpackage."
-    val appJar = tasks.shadowJar.flatMap { it.archiveFile }
-    from(appJar) { rename { "talebound.jar" } }
-    from(zipTree(appJar)) { include("*.dll") }
+    val shadowArchive = tasks.shadowJar.flatMap { it.archiveFile }
+    val minifiedJar = r8Jar.flatMap { it.outputs.files.elements.map { files -> files.first { it.asFile.extension == "jar" } } }
+
+    from(minifiedJar) { rename { "talebound.jar" } }
+    from(zipTree(shadowArchive)) { include("*.dll") }
     from("LICENSE")
     into(layout.buildDirectory.dir("jpackage/input"))
 }
