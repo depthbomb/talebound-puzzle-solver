@@ -2,6 +2,7 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
 plugins {
+    alias(libs.plugins.versions)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.shadow)
 }
